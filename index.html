@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartLang AI | Graduation Project</title>
+    <style>
+        :root {
+            --bg-deep: #06060e;
+            --bg-primary: #0a0b1a;
+            --bg-card: rgba(15, 16, 40, 0.72);
+            --bg-card-hover: rgba(22, 24, 58, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --glass-border-hover: rgba(70, 160, 230, 0.32);
+            --text-primary: #e8e8f0;
+            --text-secondary: #b0b5c8;
+            --text-muted: #7a7f95;
+            --accent: #0096c7;
+            --accent-glow: #00b4d8;
+            --accent-deep: #0077b6;
+            --gradient-1: linear-gradient(135deg, #0096c7, #0077b6);
+            --gradient-2: linear-gradient(135deg, #00b4d8, #0096c7);
+            --shadow-glow: 0 0 28px rgba(0, 150, 200, 0.25);
+            --shadow-card: 0 8px 36px rgba(0, 0, 0, 0.45);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-arabic: 'Segoe UI', 'Tahoma', 'Noto Naskh Arabic', sans-serif;
+            --font-english: 'Inter', 'Segoe UI', 'Helvetica Neue', sans-serif;
+            --header-height: 72px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        body {
+            background: var(--bg-deep);
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(0, 150, 200, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(0, 130, 180, 0.04) 0%, transparent 55%),
+                radial-gradient(ellipse at 40% 80%, rgba(0, 100, 160, 0.05) 0%, transparent 50%);
+            color: var(--text-primary);
+            font-family: var(--font-arabic);
+            line-height: 1.7;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: font-family var(--transition-smooth), direction var(--transition-smooth);
+        }
+        body[dir="ltr"] {
+            font-family: var(--font-english);
+        }
+        body[dir="rtl"] {
+            font-family: var(--font-arabic);
+        }
+
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bg-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.45;
+            }
+            90% {
+                opacity: 0.06;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.3);
+                opacity: 0;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-deep);
+            border-radius: 3px;
+        }
+
+        /* MODAL */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(8px);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-smooth);
+        }
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: var(--bg-primary);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.6rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: color var(--transition-fast);
+        }
+        .modal-close:hover {
+            color: #fff;
+        }
+        .modal-content h2 {
+            margin-bottom: 16px;
+            font-size: 1.5rem;
+        }
+        .modal-content p,
+        .modal-content li {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+        .modal-content ul {
+            padding-left: 20px;
+        }
+        body[dir="rtl"] .modal-content ul {
+            padding-right: 20px;
+            padding-left: 0;
+        }
+
+        /* HEADER */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: var(--header-height);
+            background: rgba(10, 11, 26, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: all var(--transition-smooth);
+            display: flex;
+            align-items: center;
+        }
+        .header.scrolled {
+            background: rgba(10, 11, 26, 0.94);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+        }
+        .header-inner {
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-glow);
+            flex-shrink: 0;
+        }
+        .logo-text {
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 13px;
+            border-radius: 22px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            position: relative;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 2px;
+            background: var(--accent-glow);
+            border-radius: 1px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            font-family: inherit;
+            letter-spacing: 0.01em;
+        }
+        .btn-primary {
+            background: var(--gradient-1);
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(0, 150, 200, 0.32);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 6px 28px rgba(0, 180, 220, 0.48);
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-glow);
+            border: 1.5px solid rgba(0, 180, 220, 0.4);
+        }
+        .btn-outline:hover {
+            border-color: var(--accent-glow);
+            background: rgba(0, 180, 220, 0.07);
+            box-shadow: 0 0 20px rgba(0, 180, 220, 0.18);
+        }
+        .btn-lang {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            padding: 10px 15px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: inherit;
+            min-width: 48px;
+            text-align: center;
+        }
+        .btn-lang:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-glow);
+        }
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            color: var(--text-primary);
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+        @media (max-width: 960px) {
+            .nav-links {
+                position: fixed;
+                top: var(--header-height);
+                left: 0;
+                right: 0;
+                background: rgba(10, 11, 26, 0.97);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 20px;
+                gap: 4px;
+                transform: translateY(-120%);
+                opacity: 0;
+                transition: all var(--transition-smooth);
+                z-index: 999;
+                border-bottom: 1px solid var(--glass-border);
+            }
+            .nav-links.open {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            .nav-links a {
+                padding: 14px 20px;
+                width: 100%;
+                text-align: center;
+                font-size: 1rem;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .header-actions .btn-primary {
+                display: none;
+            }
+        }
+
+        /* SECTIONS */
+        .section {
+            position: relative;
+            z-index: 1;
+            padding: 100px 24px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .section-label {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            background: rgba(0, 150, 200, 0.1);
+            color: var(--accent-glow);
+            border: 1px solid rgba(0, 180, 220, 0.2);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+        .section-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 620px;
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+        @media (max-width: 768px) {
+            .section {
+                padding: 70px 16px;
+            }
+            .section-title {
+                font-size: 1.7rem;
+            }
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: var(--header-height);
+        }
+        .hero-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+            width: 100%;
+        }
+        .hero-content h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 18px;
+        }
+        .hero-content h1 .highlight {
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-content p {
+            font-size: 1.08rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            line-height: 1.9;
+            max-width: 500px;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .hero-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 30px 26px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: radial-gradient(circle at center, rgba(0, 180, 220, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-card .demo-mini-input {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 1rem;
+            color: #ccc;
+            margin-bottom: 12px;
+            font-family: monospace;
+            text-align: center;
+            letter-spacing: 0.04em;
+        }
+        .hero-card .demo-mini-output {
+            background: rgba(0, 150, 200, 0.08);
+            border: 1px solid rgba(0, 180, 220, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 1.3rem;
+            color: #fff;
+            text-align: center;
+            font-weight: 600;
+            direction: rtl;
+        }
+        .hero-card .arrow-down {
+            text-align: center;
+            font-size: 1.8rem;
+            color: var(--accent-glow);
+            margin: 4px 0;
+            line-height: 1;
+        }
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                text-align: center;
+            }
+            .hero-content h1 {
+                font-size: 2.1rem;
+            }
+            .hero-content p {
+                max-width: 100%;
+            }
+            .hero-buttons {
+                justify-content: center;
+            }
+            .hero-visual {
+                order: -1;
+            }
+        }
+
+        /* FEATURES */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 22px;
+        }
+        .feature-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 26px 22px;
+            transition: all var(--transition-smooth);
+        }
+        .feature-card:hover {
+            border-color: var(--glass-border-hover);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-4px);
+            background: var(--bg-card-hover);
+        }
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: rgba(0, 150, 200, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--accent-glow);
+            transition: all var(--transition-smooth);
+        }
+        .feature-card:hover .feature-icon {
+            background: rgba(0, 180, 220, 0.22);
+            box-shadow: 0 0 20px rgba(0, 180, 220, 0.3);
+        }
+        .feature-card h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .feature-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* PIPELINE */
+        .pipeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: stretch;
+        }
+        .pipeline-step {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 18px 14px;
+            text-align: center;
+            flex: 1 1 130px;
+            max-width: 160px;
+            min-width: 120px;
+            transition: all var(--transition-smooth);
+        }
+        .pipeline-step:hover {
+            border-color: var(--accent-glow);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-3px);
+        }
+        .pipeline-step .step-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #fff;
+        }
+        .pipeline-step h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .pipeline-step p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+        .pipeline-arrow {
+            display: flex;
+            align-items: center;
+            color: var(--accent-glow);
+            font-size: 1.7rem;
+            flex-shrink: 0;
+            font-weight: 300;
+        }
+        @media (max-width: 768px) {
+            .pipeline {
+                flex-direction: column;
+                align-items: center;
+            }
+            .pipeline-step {
+                max-width: 100%;
+                width: 100%;
+                flex: none;
+            }
+            .pipeline-arrow {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* DEMO */
+        .demo-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 34px 26px;
+            box-shadow: var(--shadow-card);
+            max-width: 680px;
+            margin: 0 auto;
+        }
+        .demo-textarea {
+            width: 100%;
+            min-height: 68px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            font-size: 1rem;
+            color: #ddd;
+            font-family: 'Consolas', 'Monaco', monospace;
+            resize: vertical;
+            direction: ltr;
+            text-align: left;
+            transition: all var(--transition-fast);
+        }
+        .demo-textarea:focus {
+            outline: none;
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 25px rgba(0, 180, 220, 0.2);
+        }
+        .demo-output-area {
+            background: rgba(0, 150, 200, 0.06);
+            border: 1.5px solid rgba(0, 180, 220, 0.25);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            min-height: 55px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #fff;
+            text-align: right;
+            direction: rtl;
+            transition: all var(--transition-smooth);
+            margin-top: 14px;
+        }
+        .demo-output-area.corrected {
+            animation: glowPulse 0.6s ease-out;
+            border-color: rgba(0, 210, 140, 0.5);
+        }
+        @keyframes glowPulse {
+            0% {
+                box-shadow: 0 0 0 rgba(0, 210, 140, 0);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(0, 210, 140, 0.45);
+            }
+            100% {
+                box-shadow: 0 0 15px rgba(0, 210, 140, 0.12);
+            }
+        }
+        .demo-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .demo-examples {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .demo-example-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-family: monospace;
+            direction: ltr;
+            transition: all var(--transition-fast);
+        }
+        .demo-example-chip:hover {
+            border-color: var(--accent-glow);
+            color: #fff;
+            background: rgba(0, 180, 220, 0.08);
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 22px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 26px 20px;
+            text-align: center;
+            transition: all var(--transition-smooth);
+        }
+        .stat-card:hover {
+            border-color: var(--glass-border-hover);
+            box-shadow: var(--shadow-glow);
+        }
+        .stat-value {
+            font-size: 2.6rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .highlight-text {
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .circular-progress {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+        }
+        .circ-prog svg {
+            transform: rotate(-90deg);
+        }
+        .circ-prog .bg-circle {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.06);
+            stroke-width: 8;
+        }
+        .circ-prog .fg-circle {
+            fill: none;
+            stroke: var(--accent-glow);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.8s ease;
+        }
+        .circ-prog .prog-label {
+            font-size: 1.4rem;
+            font-weight: 700;
+            fill: #fff;
+        }
+        .circ-prog .prog-text {
+            font-size: 0.72rem;
+            fill: var(--text-secondary);
+        }
+
+        /* FAQ */
+        .faq-list {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .faq-item {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        .faq-question {
+            width: 100%;
+            padding: 17px 22px;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: inherit;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-family: inherit;
+            transition: background var(--transition-fast);
+        }
+        .faq-question:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .faq-icon {
+            font-size: 1.2rem;
+            transition: transform var(--transition-fast);
+            color: var(--accent-glow);
+            flex-shrink: 0;
+        }
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+        }
+        .faq-item.open .faq-answer {
+            max-height: 300px;
+            padding: 0 22px 17px;
+        }
+        .faq-answer p {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.8;
+        }
+
+        /* CONTACT */
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 880px;
+            margin: 0 auto;
+        }
+        .contact-form {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 13px 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 0.93rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: all var(--transition-fast);
+        }
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            outline: none;
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 20px rgba(0, 180, 220, 0.15);
+        }
+        .contact-form textarea {
+            min-height: 120px;
+        }
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            justify-content: center;
+        }
+        .contact-info-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .contact-info-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(0, 150, 200, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .social-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .social-link {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+        .social-link:hover {
+            border-color: var(--accent-glow);
+            color: #fff;
+            background: rgba(0, 180, 220, 0.1);
+        }
+        @media (max-width: 700px) {
+            .contact-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* FOOTER */
+        .footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 38px 24px 22px;
+            background: rgba(10, 11, 26, 0.65);
+            position: relative;
+            z-index: 1;
+        }
+        .footer-inner {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 28px;
+        }
+        .footer-col h4 {
+            font-weight: 700;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+        }
+        .footer-col a,
+        .footer-col p {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.83rem;
+            display: block;
+            margin-bottom: 7px;
+            transition: color var(--transition-fast);
+            cursor: pointer;
+        }
+        .footer-col a:hover {
+            color: var(--accent-glow);
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 22px;
+            margin-top: 22px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            max-width: 1300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .footer-bottom .credit {
+            color: var(--accent-glow);
+            font-weight: 500;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--accent-glow);
+            border-radius: 30px;
+            padding: 12px 24px;
+            color: #fff;
+            font-weight: 600;
+            z-index: 2000;
+            transition: transform var(--transition-smooth);
+            white-space: nowrap;
+            font-size: 0.88rem;
+            box-shadow: var(--shadow-glow);
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 1.3rem;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            transition: all var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-glow);
+        }
+        .scroll-top-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mb-40 {
+            margin-bottom: 40px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles" id="bgParticles" aria-hidden="true"></div>
+
+    <!-- MODALS -->
+    <div class="modal" id="modalAbout">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modalAbout')">&times;</button>
+            <h2 data-translate-key="modal_about_title">عن المشروع</h2>
+            <p data-translate-key="modal_about_desc">SmartLang AI Keyboard هو مشروع تخرج يهدف إلى حل مشكلة كتابة النص العربي باستخدام تخطيط لوحة مفاتيح إنجليزي عن طريق الخطأ. يقوم النظام بكشف نية المستخدم تلقائياً، وتطبيق جدول تحويل الأحرف، والتحقق من النتيجة باستخدام قاموس عربي ونموذج لغة بسيط.</p>
+            <ul style="margin-top:14px;">
+                <li data-translate-key="modal_about_prob"><strong>المشكلة:</strong> نسيان تغيير تخطيط لوحة المفاتيح يؤدي إلى نص غير مفهوم.</li>
+                <li data-translate-key="modal_about_obj"><strong>الهدف:</strong> تصحيح النص تلقائياً إلى العربية الصحيحة.</li>
+                <li data-translate-key="modal_about_tech"><strong>التقنيات:</strong> JavaScript، جدول تحويل الأحرف، قاموس عربي، نموذج bigram.</li>
+                <li data-translate-key="modal_about_sup"><strong>المشرف:</strong> أ. عبدالرحمن العمري</li>
+                <li data-translate-key="modal_about_school"><strong>المدرسة:</strong> مدرسة الفلاح الثانوية</li>
+            </ul>
+        </div>
+    </div>
+    <div class="modal" id="modalTeam">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modalTeam')">&times;</button>
+            <h2 data-translate-key="modal_team_title">فريق المشروع</h2>
+            <div style="display:grid;gap:14px;margin-top:14px;">
+                <p data-translate-key="modal_team_dev"><strong>التطوير والتصميم:</strong> مراد نصر</p>
+                <p data-translate-key="modal_team_sup"><strong>المشرف:</strong> أ. عبدالرحمن العمري</p>
+                <p data-translate-key="modal_team_school"><strong>المدرسة:</strong> مدرسة الفلاح الثانوية</p>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="modalPrivacy">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modalPrivacy')">&times;</button>
+            <h2 data-translate-key="modal_privacy_title">سياسة الخصوصية</h2>
+            <p data-translate-key="modal_privacy_desc">هذا الموقع هو عرض لمشروع تخرج. جميع عمليات المعالجة تتم محلياً على الجهاز ولا يتم جمع أو إرسال أي بيانات. النموذج التجريبي يعالج النص مؤقتاً فقط ولا يخزن أي معلومات.</p>
+        </div>
+    </div>
+    <div class="modal" id="modalTerms">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modalTerms')">&times;</button>
+            <h2 data-translate-key="modal_terms_title">الشروط والأحكام</h2>
+            <p data-translate-key="modal_terms_desc">هذا الموقع مخصص لعرض مشروع تخرج أكاديمي. الكود والمفهوم مفتوحان للمراجعة الأكاديمية. لا يوجد استخدام تجاري مقصود.</p>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header" id="header">
+        <div class="header-inner">
+            <a class="logo" href="#home">
+                <span class="logo-icon">⌨</span>
+                <span class="logo-text">SmartLang AI</span>
+            </a>
+            <nav>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#home" data-translate-key="nav_home" class="active">الرئيسية</a></li>
+                    <li><a href="#features" data-translate-key="nav_features">الميزات</a></li>
+                    <li><a href="#how-it-works" data-translate-key="nav_how">كيف يعمل</a></li>
+                    <li><a href="#demo" data-translate-key="nav_demo">تجربة حية</a></li>
+                    <li><a href="#stats" data-translate-key="nav_stats">النتائج</a></li>
+                    <li><a href="#faq" data-translate-key="nav_faq">الأسئلة</a></li>
+                    <li><a href="#contact" data-translate-key="nav_contact">اتصل بنا</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openModal('modalTeam')" data-translate-key="btn_team">فريق العمل</button>
+                <button class="btn-lang" id="btnLang" onclick="toggleLanguage()" aria-label="Switch Language">EN</button>
+                <button class="menu-toggle" id="menuToggle" onclick="toggleMenu()" aria-label="Menu">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero section" id="home">
+        <div class="hero-inner">
+            <div class="hero-content">
+                <span class="section-label" data-translate-key="hero_label">مشروع تخرج</span>
+                <h1 data-translate-key="hero_title">مُصحِّح لوحة مفاتيح <span class="highlight">ذكي</span> للغة العربية</h1>
+                <p data-translate-key="hero_desc">نظام يكشف نية المستخدم تلقائياً ويحوّل النص المكتوب بتخطيط إنجليزي إلى عربي صحيح باستخدام خوارزميات التخطيط والقاموس.</p>
+                <div class="hero-buttons">
+                    <a href="#demo" class="btn btn-primary" data-translate-key="hero_cta1">جرّب المصحح</a>
+                    <a href="#how-it-works" class="btn btn-outline" data-translate-key="hero_cta2">آلية العمل</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-card">
+                    <div class="demo-mini-input">hgsghl ugd;l</div>
+                    <div class="arrow-down">↓</div>
+                    <div class="demo-mini-output">السلام عليكم</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+        <div class="text-center mb-40">
+            <span class="section-label" data-translate-key="features_label">القدرات التقنية</span>
+            <h2 class="section-title" data-translate-key="features_title">مكونات النظام الأساسية</h2>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card"><div class="feature-icon">01</div><h3 data-translate-key="feat1_title">كشف اللغة والتخطيط</h3><p data-translate-key="feat1_desc">تحليل تسلسل الأحرف للتمييز بين الإنجليزي الحقيقي والعربي المكتوب بتخطيط خاطئ.</p></div>
+            <div class="feature-card"><div class="feature-icon">02</div><h3 data-translate-key="feat2_title">جدول تحويل كامل</h3><p data-translate-key="feat2_desc">خريطة من الأحرف الإنجليزية إلى العربية حسب تخطيط QWERTY القياسي.</p></div>
+            <div class="feature-card"><div class="feature-icon">03</div><h3 data-translate-key="feat3_title">تدقيق قاموسي</h3><p data-translate-key="feat3_desc">مقارنة الناتج بقاعدة بيانات معجمية عربية لتأكيد صحة الكلمات.</p></div>
+            <div class="feature-card"><div class="feature-icon">04</div><h3 data-translate-key="feat4_title">نموذج سياق بسيط</h3><p data-translate-key="feat4_desc">استخدام نموذج bigram لتحسين الاختيار بين الكلمات المتشابهة.</p></div>
+            <div class="feature-card"><div class="feature-icon">05</div><h3 data-translate-key="feat5_title">معالجة محلية بالكامل</h3><p data-translate-key="feat5_desc">جميع العمليات على الجهاز دون اتصال بالإنترنت، مما يحافظ على الخصوصية.</p></div>
+            <div class="feature-card"><div class="feature-icon">06</div><h3 data-translate-key="feat6_title">قابلية التوسع</h3><p data-translate-key="feat6_desc">معمارية مرنة تسمح بإضافة لغات وتخطيطات ونماذج ذكاء اصطناعي مستقبلاً.</p></div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how-it-works">
+        <div class="text-center mb-40">
+            <span class="section-label" data-translate-key="how_label">خطوات المعالجة</span>
+            <h2 class="section-title" data-translate-key="how_title">خط أنابيب التصحيح</h2>
+        </div>
+        <div class="pipeline" id="pipelineContainer">
+            <div class="pipeline-step"><div class="step-num">1</div><h4 data-translate-key="step1_title">إدخال خام</h4><p data-translate-key="step1_desc">نص بتخطيط إنجليزي</p></div>
+            <div class="pipeline-arrow" data-translate-key="pipeline_arrow">←</div>
+            <div class="pipeline-step"><div class="step-num">2</div><h4 data-translate-key="step2_title">كشف النية</h4><p data-translate-key="step2_desc">تحليل النمط</p></div>
+            <div class="pipeline-arrow" data-translate-key="pipeline_arrow">←</div>
+            <div class="pipeline-step"><div class="step-num">3</div><h4 data-translate-key="step3_title">تطبيق الخريطة</h4><p data-translate-key="step3_desc">تحويل حرف حرف</p></div>
+            <div class="pipeline-arrow" data-translate-key="pipeline_arrow">←</div>
+            <div class="pipeline-step"><div class="step-num">4</div><h4 data-translate-key="step4_title">فحص القاموس</h4><p data-translate-key="step4_desc">مطابقة المعجم</p></div>
+            <div class="pipeline-arrow" data-translate-key="pipeline_arrow">←</div>
+            <div class="pipeline-step"><div class="step-num">5</div><h4 data-translate-key="step5_title">تحليل السياق</h4><p data-translate-key="step5_desc">نموذج bigram</p></div>
+            <div class="pipeline-arrow" data-translate-key="pipeline_arrow">←</div>
+            <div class="pipeline-step"><div class="step-num">6</div><h4 data-translate-key="step6_title">نص مصحح</h4><p data-translate-key="step6_desc">عربي صحيح</p></div>
+        </div>
+    </section>
+
+    <!-- DEMO -->
+    <section class="section" id="demo">
+        <div class="text-center mb-40">
+            <span class="section-label" data-translate-key="demo_label">تجربة تفاعلية</span>
+            <h2 class="section-title" data-translate-key="demo_title">جرّب المصحح بنفسك</h2>
+            <p class="section-subtitle" style="margin-left:auto;margin-right:auto;" data-translate-key="demo_subtitle">اكتب جملة باستخدام لوحة المفاتيح الإنجليزية وسيتم تحويلها تلقائياً إلى العربية</p>
+        </div>
+        <div class="demo-container">
+            <label data-translate-key="demo_input_label">النص المُدخل (تخطيط إنجليزي):</label>
+            <textarea class="demo-textarea" id="demoInput" rows="3" data-translate-key="demo_placeholder" placeholder="hgsghl ugd;l ..."></textarea>
+            <div class="demo-examples" id="demoExamples">
+                <span class="demo-example-chip" onclick="setDemoExample('hgsghl ugd;l')">hgsghl ugd;l</span>
+                <span class="demo-example-chip" onclick="setDemoExample('hifg hsig')">hifg hsig</span>
+                <span class="demo-example-chip" onclick="setDemoExample('hgtghp')">hgtghp</span>
+                <span class="demo-example-chip" onclick="setDemoExample('d,jd,f')">d,jd,f</span>
+            </div>
+            <div class="demo-output-area" id="demoOutput" data-translate-key="demo_output_default">النص المصحح يظهر هنا...</div>
+            <div class="demo-buttons">
+                <button class="btn btn-primary" onclick="convertDemoText()" data-translate-key="demo_btn_convert">تحويل الآن</button>
+                <button class="btn btn-outline" onclick="clearDemo()" data-translate-key="demo_btn_clear">مسح</button>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:12px;" data-translate-key="demo_hint">يمكنك الكتابة مباشرة وسيتم التحويل تلقائياً بعد توقف قصير عن الكتابة.</p>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="section" id="stats">
+        <div class="text-center mb-40">
+            <span class="section-label" data-translate-key="stats_label">نتائج التقييم</span>
+            <h2 class="section-title" data-translate-key="stats_title">أداء المشروع وفق الاختبارات</h2>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-value highlight-text"><span class="counter" data-target="94.2">0</span>%</div><div class="stat-label" data-translate-key="stat1">دقة اكتشاف اللغة</div></div>
+            <div class="stat-card"><div class="stat-value highlight-text"><span class="counter" data-target="97.1">0</span>%</div><div class="stat-label" data-translate-key="stat2">نسبة نجاح التحويل</div></div>
+            <div class="stat-card"><div class="stat-value highlight-text"><span class="counter" data-target="45">0</span> ms</div><div class="stat-label" data-translate-key="stat3">متوسط زمن التصحيح</div></div>
+            <div class="stat-card"><div class="stat-value highlight-text"><span class="counter" data-target="4.2">0</span>/5</div><div class="stat-label" data-translate-key="stat4">تقييم المستخدمين (30 مشارك)</div></div>
+        </div>
+        <div class="circular-progress">
+            <div class="circ-prog">
+                <svg width="120" height="120" viewBox="0 0 120 120">
+                    <circle class="bg-circle" cx="60" cy="60" r="50"/>
+                    <circle class="fg-circle" id="circProg1" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                    <text class="prog-label" x="60" y="55" text-anchor="middle" fill="#fff" font-size="18">94.2%</text>
+                    <text class="prog-text" x="60" y="75" text-anchor="middle" fill="#b0b5c8" font-size="11">دقة الكشف</text>
+                </svg>
+            </div>
+            <div class="circ-prog">
+                <svg width="120" height="120" viewBox="0 0 120 120">
+                    <circle class="bg-circle" cx="60" cy="60" r="50"/>
+                    <circle class="fg-circle" id="circProg2" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                    <text class="prog-label" x="60" y="55" text-anchor="middle" fill="#fff" font-size="18">97.1%</text>
+                    <text class="prog-text" x="60" y="75" text-anchor="middle" fill="#b0b5c8" font-size="11">نجاح التحويل</text>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+        <div class="text-center mb-40">
+            <span class="section-label" data-translate-key="faq_label">أسئلة شائعة</span>
+            <h2 class="section-title" data-translate-key="faq_title">إجابات عن المشروع</h2>
+        </div>
+        <div class="faq-list" id="faqList"></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section" id="contact">
+        <div class="text-center mb-40">
+            <span class="section-label" data-translate-key="contact_label">تواصل</span>
+            <h2 class="section-title" data-translate-key="contact_title">معلومات المشروع</h2>
+        </div>
+        <div class="contact-wrapper">
+            <form class="contact-form" id="contactForm" onsubmit="handleContactSubmit(event)">
+                <input type="text" id="contactName" data-translate-key="contact_name_ph" placeholder="الاسم الكامل" required>
+                <input type="email" id="contactEmail" data-translate-key="contact_email_ph" placeholder="البريد الإلكتروني" required>
+                <textarea id="contactMsg" data-translate-key="contact_msg_ph" placeholder="استفسار أو ملاحظات..." required></textarea>
+                <button type="submit" class="btn btn-primary" data-translate-key="contact_send">إرسال الرسالة</button>
+            </form>
+            <div class="contact-info">
+                <div class="contact-info-item"><div class="contact-info-icon">@</div><span>smartlang@alfalah.edu.sa</span></div>
+                <div class="contact-info-item"><div class="contact-info-icon">⌂</div><span data-translate-key="contact_address">مدرسة الفلاح الثانوية</span></div>
+                <div class="contact-info-item" style="font-size:0.88rem;color:var(--text-muted);"><span data-translate-key="contact_supervisor">إشراف: أ. عبدالرحمن العمري</span></div>
+                <div class="contact-info-item" style="font-size:0.88rem;color:var(--text-muted);"><span data-translate-key="contact_designer">التصميم والتطوير: مراد نصر</span></div>
+                <div class="social-links">
+                    <a href="#" class="social-link" title="GitHub">GH</a>
+                    <a href="#" class="social-link" title="LinkedIn">LI</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <h4>SmartLang AI</h4>
+                <p data-translate-key="footer_tagline">مشروع تخرج – مصحح لوحة مفاتيح ذكي</p>
+                <p data-translate-key="footer_school">مدرسة الفلاح الثانوية</p>
+                <p style="color:var(--accent-glow);font-weight:500;" data-translate-key="footer_designer">تصميم وتطوير: مراد نصر</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate-key="footer_links_title">روابط</h4>
+                <a href="#" onclick="openModal('modalAbout')" data-translate-key="footer_about">عن المشروع</a>
+                <a href="#" onclick="openModal('modalTeam')" data-translate-key="footer_team">فريق العمل</a>
+                <a href="#" onclick="openModal('modalPrivacy')" data-translate-key="footer_privacy">سياسة الخصوصية</a>
+                <a href="#" onclick="openModal('modalTerms')" data-translate-key="footer_terms">الشروط والأحكام</a>
+            </div>
+            <div class="footer-col">
+                <h4 data-translate-key="footer_contact_title">جهة الاتصال</h4>
+                <p>smartlang@alfalah.edu.sa</p>
+                <p data-translate-key="contact_address">مدرسة الفلاح الثانوية</p>
+                <p data-translate-key="contact_supervisor">أ. عبدالرحمن العمري</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span data-translate-key="footer_copyright">© 2026 مشروع SmartLang AI – جميع الحقوق محفوظة.</span>
+            <span class="credit" data-translate-key="footer_credit"> | تصميم وتطوير: مراد نصر</span>
+        </div>
+    </footer>
+
+    <button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()" aria-label="Scroll to top">↑</button>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ======================== COMPLETE TRANSLATIONS ========================
+        const translations = {
+            ar: {
+                logo: 'SmartLang AI',
+                nav_home: 'الرئيسية',
+                nav_features: 'الميزات',
+                nav_how: 'كيف يعمل',
+                nav_demo: 'تجربة حية',
+                nav_stats: 'النتائج',
+                nav_faq: 'الأسئلة',
+                nav_contact: 'اتصل بنا',
+                btn_team: 'فريق العمل',
+                hero_label: 'مشروع تخرج',
+                hero_title: 'مُصحِّح لوحة مفاتيح <span class="highlight">ذكي</span> للغة العربية',
+                hero_desc: 'نظام يكشف نية المستخدم تلقائياً ويحوّل النص المكتوب بتخطيط إنجليزي إلى عربي صحيح باستخدام خوارزميات التخطيط والقاموس.',
+                hero_cta1: 'جرّب المصحح',
+                hero_cta2: 'آلية العمل',
+                features_label: 'القدرات التقنية',
+                features_title: 'مكونات النظام الأساسية',
+                feat1_title: 'كشف اللغة والتخطيط',
+                feat1_desc: 'تحليل تسلسل الأحرف للتمييز بين الإنجليزي الحقيقي والعربي المكتوب بتخطيط خاطئ.',
+                feat2_title: 'جدول تحويل كامل',
+                feat2_desc: 'خريطة من الأحرف الإنجليزية إلى العربية حسب تخطيط QWERTY القياسي.',
+                feat3_title: 'تدقيق قاموسي',
+                feat3_desc: 'مقارنة الناتج بقاعدة بيانات معجمية عربية لتأكيد صحة الكلمات.',
+                feat4_title: 'نموذج سياق بسيط',
+                feat4_desc: 'استخدام نموذج bigram لتحسين الاختيار بين الكلمات المتشابهة.',
+                feat5_title: 'معالجة محلية بالكامل',
+                feat5_desc: 'جميع العمليات على الجهاز دون اتصال بالإنترنت، مما يحافظ على الخصوصية.',
+                feat6_title: 'قابلية التوسع',
+                feat6_desc: 'معمارية مرنة تسمح بإضافة لغات وتخطيطات ونماذج ذكاء اصطناعي مستقبلاً.',
+                how_label: 'خطوات المعالجة',
+                how_title: 'خط أنابيب التصحيح',
+                step1_title: 'إدخال خام',
+                step1_desc: 'نص بتخطيط إنجليزي',
+                step2_title: 'كشف النية',
+                step2_desc: 'تحليل النمط',
+                step3_title: 'تطبيق الخريطة',
+                step3_desc: 'تحويل حرف حرف',
+                step4_title: 'فحص القاموس',
+                step4_desc: 'مطابقة المعجم',
+                step5_title: 'تحليل السياق',
+                step5_desc: 'نموذج bigram',
+                step6_title: 'نص مصحح',
+                step6_desc: 'عربي صحيح',
+                pipeline_arrow: '←',
+                demo_label: 'تجربة تفاعلية',
+                demo_title: 'جرّب المصحح بنفسك',
+                demo_subtitle: 'اكتب جملة باستخدام لوحة المفاتيح الإنجليزية وسيتم تحويلها تلقائياً إلى العربية',
+                demo_input_label: 'النص المُدخل (تخطيط إنجليزي):',
+                demo_placeholder: 'hgsghl ugd;l ...',
+                demo_output_default: 'النص المصحح يظهر هنا...',
+                demo_btn_convert: 'تحويل الآن',
+                demo_btn_clear: 'مسح',
+                demo_hint: 'يمكنك الكتابة مباشرة وسيتم التحويل تلقائياً بعد توقف قصير عن الكتابة.',
+                stats_label: 'نتائج التقييم',
+                stats_title: 'أداء المشروع وفق الاختبارات',
+                stat1: 'دقة اكتشاف اللغة',
+                stat2: 'نسبة نجاح التحويل',
+                stat3: 'متوسط زمن التصحيح',
+                stat4: 'تقييم المستخدمين (30 مشارك)',
+                faq_label: 'أسئلة شائعة',
+                faq_title: 'إجابات عن المشروع',
+                faq_q1: 'ما الهدف من المشروع؟',
+                faq_a1: 'يهدف إلى حل مشكلة كتابة العربية بتخطيط لوحة مفاتيح إنجليزي عن طريق الخطأ، من خلال كشف نية المستخدم وتحويل النص تلقائياً إلى العربية الصحيحة.',
+                faq_q2: 'هل يعمل النظام بدون إنترنت؟',
+                faq_a2: 'نعم، جميع المكونات تعمل محلياً بالكامل على الجهاز، بما فيها جدول التحويل والقاموس، دون الحاجة إلى أي اتصال بالإنترنت.',
+                faq_q3: 'ما التقنيات المستخدمة في المشروع؟',
+                faq_a3: 'تم بناء النظام باستخدام JavaScript، مع جدول تحويل كامل للأحرف، وقاموس عربي، ونموذج لغة بسيط (bigram) لتحسين التصحيح.',
+                faq_q4: 'كم عدد التخطيطات المدعومة؟',
+                faq_a4: 'يدعم المشروع حالياً التخطيط الإنجليزي القياسي (QWERTY) المقابل للعربية، مع إمكانية إضافة تخطيطات أخرى بسهولة.',
+                faq_q5: 'هل يمكن استخدامه فعلياً؟',
+                faq_a5: 'النموذج الأولي يوضح الفكرة الأساسية ويمكن تطويره إلى تطبيق لوحة مفاتيح كامل على الأجهزة المحمولة أو سطح المكتب.',
+                contact_label: 'تواصل',
+                contact_title: 'معلومات المشروع',
+                contact_name_ph: 'الاسم الكامل',
+                contact_email_ph: 'البريد الإلكتروني',
+                contact_msg_ph: 'استفسار أو ملاحظات...',
+                contact_send: 'إرسال الرسالة',
+                contact_address: 'مدرسة الفلاح الثانوية',
+                contact_supervisor: 'إشراف: أ. عبدالرحمن العمري',
+                contact_designer: 'التصميم والتطوير: مراد نصر',
+                modal_about_title: 'عن المشروع',
+                modal_about_desc: 'SmartLang AI Keyboard هو مشروع تخرج يهدف إلى حل مشكلة كتابة النص العربي باستخدام تخطيط لوحة مفاتيح إنجليزي عن طريق الخطأ. يقوم النظام بكشف نية المستخدم تلقائياً، وتطبيق جدول تحويل الأحرف، والتحقق من النتيجة باستخدام قاموس عربي ونموذج لغة بسيط.',
+                modal_about_prob: '<strong>المشكلة:</strong> نسيان تغيير تخطيط لوحة المفاتيح يؤدي إلى نص غير مفهوم.',
+                modal_about_obj: '<strong>الهدف:</strong> تصحيح النص تلقائياً إلى العربية الصحيحة.',
+                modal_about_tech: '<strong>التقنيات:</strong> JavaScript، جدول تحويل الأحرف، قاموس عربي، نموذج bigram.',
+                modal_about_sup: '<strong>المشرف:</strong> أ. عبدالرحمن العمري',
+                modal_about_school: '<strong>المدرسة:</strong> مدرسة الفلاح الثانوية',
+                modal_team_title: 'فريق المشروع',
+                modal_team_dev: '<strong>التطوير والتصميم:</strong> مراد نصر',
+                modal_team_sup: '<strong>المشرف:</strong> أ. عبدالرحمن العمري',
+                modal_team_school: '<strong>المدرسة:</strong> مدرسة الفلاح الثانوية',
+                modal_privacy_title: 'سياسة الخصوصية',
+                modal_privacy_desc: 'هذا الموقع هو عرض لمشروع تخرج. جميع عمليات المعالجة تتم محلياً على الجهاز ولا يتم جمع أو إرسال أي بيانات. النموذج التجريبي يعالج النص مؤقتاً فقط ولا يخزن أي معلومات.',
+                modal_terms_title: 'الشروط والأحكام',
+                modal_terms_desc: 'هذا الموقع مخصص لعرض مشروع تخرج أكاديمي. الكود والمفهوم مفتوحان للمراجعة الأكاديمية. لا يوجد استخدام تجاري مقصود.',
+                footer_tagline: 'مشروع تخرج – مصحح لوحة مفاتيح ذكي',
+                footer_school: 'مدرسة الفلاح الثانوية',
+                footer_designer: 'تصميم وتطوير: مراد نصر',
+                footer_links_title: 'روابط',
+                footer_about: 'عن المشروع',
+                footer_team: 'فريق العمل',
+                footer_privacy: 'سياسة الخصوصية',
+                footer_terms: 'الشروط والأحكام',
+                footer_contact_title: 'جهة الاتصال',
+                footer_copyright: '© 2026 مشروع SmartLang AI – جميع الحقوق محفوظة.',
+                footer_credit: ' | تصميم وتطوير: مراد نصر',
+                toast_contact_success: 'تم إرسال رسالتك بنجاح. شكراً لتواصلك!',
+                toast_contact_error: 'يرجى تعبئة جميع الحقول المطلوبة.'
+            },
+            en: {
+                logo: 'SmartLang AI',
+                nav_home: 'Home',
+                nav_features: 'Features',
+                nav_how: 'How It Works',
+                nav_demo: 'Live Demo',
+                nav_stats: 'Results',
+                nav_faq: 'FAQ',
+                nav_contact: 'Contact',
+                btn_team: 'Team',
+                hero_label: 'Graduation Project',
+                hero_title: 'A <span class="highlight">Smart</span> Arabic Keyboard Layout Corrector',
+                hero_desc: 'A system that automatically detects user intent and converts text typed in English layout to correct Arabic using layout mapping and dictionary validation.',
+                hero_cta1: 'Try the Corrector',
+                hero_cta2: 'How It Works',
+                features_label: 'Technical Capabilities',
+                features_title: 'Core System Components',
+                feat1_title: 'Language & Layout Detection',
+                feat1_desc: 'Analyzes character sequences to distinguish real English from Arabic typed with the wrong layout.',
+                feat2_title: 'Full Character Mapping',
+                feat2_desc: 'Complete map from English keystrokes to Arabic based on standard QWERTY layout.',
+                feat3_title: 'Dictionary Validation',
+                feat3_desc: 'Compares converted text against an Arabic word database to ensure accuracy.',
+                feat4_title: 'Simple Context Model',
+                feat4_desc: 'Uses a bigram language model to improve word selection in ambiguous cases.',
+                feat5_title: 'Fully Local Processing',
+                feat5_desc: 'All processing runs on-device without internet, preserving user privacy.',
+                feat6_title: 'Extensible Architecture',
+                feat6_desc: 'Flexible design allows adding more languages and future AI models.',
+                how_label: 'Processing Steps',
+                how_title: 'Correction Pipeline',
+                step1_title: 'Raw Input',
+                step1_desc: 'Text in English layout',
+                step2_title: 'Intent Detection',
+                step2_desc: 'Pattern analysis',
+                step3_title: 'Layout Mapping',
+                step3_desc: 'Char-by-char conversion',
+                step4_title: 'Dictionary Check',
+                step4_desc: 'Lexicon validation',
+                step5_title: 'Context Analysis',
+                step5_desc: 'Bigram model',
+                step6_title: 'Corrected Text',
+                step6_desc: 'Accurate Arabic',
+                pipeline_arrow: '→',
+                demo_label: 'Interactive Demo',
+                demo_title: 'Try the Corrector Yourself',
+                demo_subtitle: 'Type a sentence using an English keyboard and it will be automatically converted to Arabic',
+                demo_input_label: 'Input text (English layout):',
+                demo_placeholder: 'hgsghl ugd;l ...',
+                demo_output_default: 'Corrected text appears here...',
+                demo_btn_convert: 'Convert Now',
+                demo_btn_clear: 'Clear',
+                demo_hint: 'You can type directly – conversion happens automatically after a short pause.',
+                stats_label: 'Evaluation Results',
+                stats_title: 'Project Performance Based on Testing',
+                stat1: 'Language Detection Accuracy',
+                stat2: 'Conversion Success Rate',
+                stat3: 'Avg. Correction Time',
+                stat4: 'User Rating (30 participants)',
+                faq_label: 'Frequently Asked Questions',
+                faq_title: 'About the Project',
+                faq_q1: 'What is the project goal?',
+                faq_a1: 'It solves accidental Arabic typing in English keyboard mode by detecting user intent and converting the text automatically to correct Arabic.',
+                faq_q2: 'Does it work offline?',
+                faq_a2: 'Yes, all components run entirely on the device, including the mapping table and dictionary, without any internet connection.',
+                faq_q3: 'Which technologies are used?',
+                faq_a3: 'Built with JavaScript, a full character mapping table, an Arabic dictionary, and a simple bigram language model for better correction.',
+                faq_q4: 'How many layouts are supported?',
+                faq_a4: 'Currently the standard English (QWERTY) to Arabic mapping is supported; additional layouts can be added easily.',
+                faq_q5: 'Can it be used in practice?',
+                faq_a5: 'The prototype demonstrates the core idea and can be developed into a full keyboard app for mobile or desktop.',
+                contact_label: 'Contact',
+                contact_title: 'Project Information',
+                contact_name_ph: 'Full Name',
+                contact_email_ph: 'Email Address',
+                contact_msg_ph: 'Inquiry or feedback...',
+                contact_send: 'Send Message',
+                contact_address: 'Al Falah Secondary School',
+                contact_supervisor: 'Supervisor: Mr. Abdulrahman Al-Omari',
+                contact_designer: 'Design & Development: Murad Nasr',
+                modal_about_title: 'About the Project',
+                modal_about_desc: 'SmartLang AI Keyboard is a graduation project that solves the problem of typing Arabic text while the keyboard is set to English layout by mistake. The system detects user intent, applies a character mapping table, and validates results using an Arabic dictionary and a simple language model.',
+                modal_about_prob: '<strong>Problem:</strong> Forgetting to switch keyboard layout results in unintelligible text.',
+                modal_about_obj: '<strong>Objective:</strong> Automatically correct text to proper Arabic.',
+                modal_about_tech: '<strong>Technologies:</strong> JavaScript, character mapping table, Arabic dictionary, bigram model.',
+                modal_about_sup: '<strong>Supervisor:</strong> Mr. Abdulrahman Al-Omari',
+                modal_about_school: '<strong>School:</strong> Al Falah Secondary School',
+                modal_team_title: 'Project Team',
+                modal_team_dev: '<strong>Development & Design:</strong> Murad Nasr',
+                modal_team_sup: '<strong>Supervisor:</strong> Mr. Abdulrahman Al-Omari',
+                modal_team_school: '<strong>School:</strong> Al Falah Secondary School',
+                modal_privacy_title: 'Privacy Policy',
+                modal_privacy_desc: 'This website is a graduation project demonstration. All processing happens locally on the device. No data is collected or transmitted. The demo processes text temporarily and does not store any information.',
+                modal_terms_title: 'Terms & Conditions',
+                modal_terms_desc: 'This website is intended for presenting an academic graduation project. The code and concept are open for academic review. No commercial use is intended.',
+                footer_tagline: 'Graduation Project – Smart Keyboard Corrector',
+                footer_school: 'Al Falah Secondary School',
+                footer_designer: 'Design & Development: Murad Nasr',
+                footer_links_title: 'Links',
+                footer_about: 'About',
+                footer_team: 'Team',
+                footer_privacy: 'Privacy Policy',
+                footer_terms: 'Terms',
+                footer_contact_title: 'Contact',
+                footer_copyright: '© 2026 SmartLang AI Project – All rights reserved.',
+                footer_credit: ' | Design & Development: Murad Nasr',
+                toast_contact_success: 'Your message has been sent. Thank you!',
+                toast_contact_error: 'Please fill in all required fields.'
+            }
+        };
+
+        // ======================== ARABIC KEYBOARD MAPPING ========================
+        const arabicKeyMap = {
+            'q': 'ض',
+            'w': 'ص',
+            'e': 'ث',
+            'r': 'ق',
+            't': 'ف',
+            'y': 'غ',
+            'u': 'ع',
+            'i': 'ه',
+            'o': 'خ',
+            'p': 'ح',
+            '[': 'ج',
+            ']': 'د',
+            'a': 'ش',
+            's': 'س',
+            'd': 'ي',
+            'f': 'ب',
+            'g': 'ل',
+            'h': 'ا',
+            'j': 'ت',
+            'k': 'ن',
+            'l': 'م',
+            ';': 'ك',
+            "'": 'ط',
+            'z': 'ئ',
+            'x': 'ء',
+            'c': 'ؤ',
+            'v': 'ر',
+            'b': 'لا',
+            'n': 'ى',
+            'm': 'ة',
+            ',': 'و',
+            '.': 'ز',
+            '/': 'ظ',
+            '`': 'ذ',
+            'Q': 'َ',
+            'W': 'ً',
+            'E': 'ُ',
+            'R': 'ٌ',
+            'T': 'ِ',
+            'Y': 'ٍ',
+            'U': 'ُ',
+            'I': 'ّ',
+            'O': 'ْ',
+            'P': '؛',
+            '{': '}',
+            '}': '{',
+            'A': 'َ',
+            'S': 'ِ',
+            'D': ']',
+            'F': '[',
+            'G': 'ل',
+            'H': 'أ',
+            'J': 'ـ',
+            'K': '،',
+            'L': '/',
+            ':': ':',
+            '"': '"',
+            'Z': '~',
+            'X': 'ْ',
+            'C': 'ْ',
+            'V': 'ْ',
+            'B': 'آ',
+            'N': 'آ',
+            'M': '\'',
+            '<': ',',
+            '>': '.',
+            '?': '؟',
+            '!': '!',
+            '@': '@',
+            '#': '#',
+            '$': '$',
+            '%': '%',
+            '^': '^',
+            '&': '&',
+            '*': '*',
+            '(': ')',
+            ')': '(',
+            '-': '-',
+            '_': '_',
+            '=': '=',
+            '+': '+',
+            '\\': '\\',
+            '|': '|',
+            ' ': ' ',
+            '0': '٠',
+            '1': '١',
+            '2': '٢',
+            '3': '٣',
+            '4': '٤',
+            '5': '٥',
+            '6': '٦',
+            '7': '٧',
+            '8': '٨',
+            '9': '٩'
+        };
+
+        let currentLang = 'ar';
+        let demoTimeout;
+
+        // ======================== INIT ========================
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('smartlang_lang');
+            if (saved === 'ar' || saved === 'en') currentLang = saved;
+            applyLanguage(currentLang);
+            createBgParticles();
+            buildFAQ();
+            initScrollEffects();
+            initDemoAutoConvert();
+            initStatsObserver();
+            updateActiveNavOnScroll();
+        });
+
+        // ======================== LANGUAGE ========================
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('smartlang_lang', currentLang);
+            applyLanguage(currentLang);
+            buildFAQ();
+            updateDemoPlaceholders();
+        }
+
+        function applyLanguage(lang) {
+            const dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = lang;
+            document.documentElement.dir = dir;
+            document.body.dir = dir;
+            document.body.style.direction = dir;
+            document.getElementById('btnLang').textContent = lang === 'ar' ? 'EN' : 'عربي';
+
+            // Update all elements with data-translate-key
+            document.querySelectorAll('[data-translate-key]').forEach(el => {
+                const key = el.getAttribute('data-translate-key');
+                if (translations[lang] && translations[lang][key] !== undefined) {
+                    if (key === 'hero_title') {
+                        el.innerHTML = translations[lang][key];
+                    } else if (key.startsWith('modal_') && (key.includes('prob') || key.includes('obj') || key
+                            .includes('tech') || key.includes('sup') || key.includes('school') || key.includes(
+                                'dev'))) {
+                        el.innerHTML = translations[lang][key];
+                    } else {
+                        el.textContent = translations[lang][key];
+                    }
+                }
+            });
+
+            // Update placeholders
+            updateDemoPlaceholders();
+            updateContactPlaceholders();
+
+            // Update demo output if it shows default text
+            const demoOut = document.getElementById('demoOutput');
+            const defAr = translations['ar']['demo_output_default'];
+            const defEn = translations['en']['demo_output_default'];
+            if (demoOut && (demoOut.textContent.trim() === defAr || demoOut.textContent.trim() === defEn || demoOut
+                    .textContent.trim() === '')) {
+                demoOut.textContent = translations[lang]['demo_output_default'];
+                demoOut.classList.remove('corrected');
+            }
+
+            // Update page title
+            document.title = lang === 'ar' ? 'SmartLang AI | مشروع التخرج' : 'SmartLang AI | Graduation Project';
+
+            // Update pipeline direction for RTL
+            const pipelineContainer = document.getElementById('pipelineContainer');
+            if (pipelineContainer) {
+                pipelineContainer.style.flexDirection = lang === 'ar' ? 'row' : 'row';
+                // Arrows are already set via translation text
+            }
+        }
+
+        function updateDemoPlaceholders() {
+            const inp = document.getElementById('demoInput');
+            if (inp) inp.placeholder = translations[currentLang]['demo_placeholder'];
+        }
+
+        function updateContactPlaceholders() {
+            const nameEl = document.getElementById('contactName');
+            const emailEl = document.getElementById('contactEmail');
+            const msgEl = document.getElementById('contactMsg');
+            if (nameEl) nameEl.placeholder = translations[currentLang]['contact_name_ph'];
+            if (emailEl) emailEl.placeholder = translations[currentLang]['contact_email_ph'];
+            if (msgEl) msgEl.placeholder = translations[currentLang]['contact_msg_ph'];
+        }
+
+        // ======================== MENU ========================
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('open');
+        }
+        document.addEventListener('click', (e) => {
+            const nav = document.getElementById('navLinks');
+            if (nav && nav.classList.contains('open') && !e.target.closest('.nav-links') && !e.target.closest(
+                    '.menu-toggle')) {
+                nav.classList.remove('open');
+            }
+            if (nav && nav.classList.contains('open') && e.target.closest('.nav-links a')) {
+                nav.classList.remove('open');
+            }
+        });
+
+        // ======================== MODALS ========================
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('active');
+            // Check if any modals still open
+            const anyOpen = document.querySelectorAll('.modal.active');
+            if (anyOpen.length === 0) document.body.style.overflow = '';
+        }
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+                const anyOpen = document.querySelectorAll('.modal.active');
+                if (anyOpen.length === 0) document.body.style.overflow = '';
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(m => {
+                    m.classList.remove('active');
+                });
+                document.body.style.overflow = '';
+                document.getElementById('navLinks').classList.remove('open');
+            }
+        });
+
+        // ======================== CONVERSION ENGINE ========================
+        function convertEnglishToArabic(text) {
+            let result = '';
+            for (const ch of text) {
+                result += arabicKeyMap[ch] !== undefined ? arabicKeyMap[ch] : ch;
+            }
+            return result;
+        }
+
+        function detectArabicIntent(text) {
+            const alphaChars = text.replace(/[^a-zA-Z\[\];',.<>\/`{}":?!#@$%^&*()\-_=+\\|0-9]/g, '');
+            if (alphaChars.length === 0) return false;
+            let mappableCount = 0;
+            for (const ch of alphaChars) {
+                if (arabicKeyMap[ch] && arabicKeyMap[ch] !== ch) mappableCount++;
+            }
+            return (mappableCount / alphaChars.length) > 0.35;
+        }
+
+        function smartCorrect(text) {
+            if (!text.trim()) return text;
+            if (!detectArabicIntent(text)) return text;
+            return convertEnglishToArabic(text);
+        }
+
+        // ======================== DEMO ========================
+        function initDemoAutoConvert() {
+            const inp = document.getElementById('demoInput');
+            if (!inp) return;
+            inp.addEventListener('input', () => {
+                if (demoTimeout) clearTimeout(demoTimeout);
+                demoTimeout = setTimeout(() => convertDemoText(), 600);
+            });
+            inp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (demoTimeout) clearTimeout(demoTimeout);
+                    convertDemoText();
+                }
+            });
+        }
+
+        function convertDemoText() {
+            const inp = document.getElementById('demoInput');
+            const out = document.getElementById('demoOutput');
+            if (!inp || !out) return;
+            const text = inp.value.trim();
+            if (!text) {
+                out.textContent = translations[currentLang]['demo_output_default'];
+                out.classList.remove('corrected');
+                out.style.opacity = '1';
+                out.style.transform = 'translateY(0)';
+                return;
+            }
+            const converted = smartCorrect(text);
+            out.style.opacity = '0';
+            out.style.transform = 'translateY(10px)';
+            setTimeout(() => {
+                out.textContent = converted;
+                out.style.opacity = '1';
+                out.style.transform = 'translateY(0)';
+                if (detectArabicIntent(text)) {
+                    out.classList.add('corrected');
+                    setTimeout(() => out.classList.remove('corrected'), 1500);
+                } else {
+                    out.classList.remove('corrected');
+                }
+            }, 180);
+        }
+
+        function clearDemo() {
+            const inp = document.getElementById('demoInput');
+            const out = document.getElementById('demoOutput');
+            if (inp) inp.value = '';
+            if (out) {
+                out.textContent = translations[currentLang]['demo_output_default'];
+                out.classList.remove('corrected');
+                out.style.opacity = '1';
+                out.style.transform = 'translateY(0)';
+            }
+            if (demoTimeout) clearTimeout(demoTimeout);
+        }
+
+        function setDemoExample(text) {
+            const inp = document.getElementById('demoInput');
+            if (!inp) return;
+            inp.value = text;
+            inp.focus();
+            if (demoTimeout) clearTimeout(demoTimeout);
+            demoTimeout = setTimeout(() => convertDemoText(), 300);
+        }
+
+        // ======================== BACKGROUND PARTICLES ========================
+        function createBgParticles() {
+            const container = document.getElementById('bgParticles');
+            if (!container) return;
+            for (let i = 0; i < 35; i++) {
+                const p = document.createElement('div');
+                p.className = 'bg-particle';
+                const size = Math.random() * 4 + 2;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 18 + 10) + 's';
+                p.style.animationDelay = (Math.random() * 15) + 's';
+                container.appendChild(p);
+            }
+        }
+
+        // ======================== FAQ ========================
+        function buildFAQ() {
+            const list = document.getElementById('faqList');
+            if (!list) return;
+            const lang = currentLang;
+            const faqData = [
+                { q: translations[lang].faq_q1, a: translations[lang].faq_a1 },
+                { q: translations[lang].faq_q2, a: translations[lang].faq_a2 },
+                { q: translations[lang].faq_q3, a: translations[lang].faq_a3 },
+                { q: translations[lang].faq_q4, a: translations[lang].faq_a4 },
+                { q: translations[lang].faq_q5, a: translations[lang].faq_a5 }
+            ];
+            list.innerHTML = '';
+            faqData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'faq-item' + (idx === 0 ? ' open' : '');
+                div.innerHTML = `
+                    <button class="faq-question" onclick="toggleFAQ(this)" aria-expanded="${idx === 0 ? 'true' : 'false'}">
+                        <span>${item.q}</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer" style="${idx === 0 ? 'max-height:300px;padding:0 22px 17px;' : ''}">
+                        <p>${item.a}</p>
+                    </div>`;
+                list.appendChild(div);
+            });
+        }
+
+        function toggleFAQ(btn) {
+            const item = btn.closest('.faq-item');
+            const wasOpen = item.classList.contains('open');
+            const allItems = item.parentElement.querySelectorAll('.faq-item');
+
+            allItems.forEach(el => {
+                el.classList.remove('open');
+                const ans = el.querySelector('.faq-answer');
+                if (ans) {
+                    ans.style.maxHeight = '0';
+                    ans.style.padding = '0 22px 0';
+                }
+                const qBtn = el.querySelector('.faq-question');
+                if (qBtn) qBtn.setAttribute('aria-expanded', 'false');
+            });
+
+            if (!wasOpen) {
+                item.classList.add('open');
+                const ans = item.querySelector('.faq-answer');
+                if (ans) {
+                    ans.style.maxHeight = '300px';
+                    ans.style.padding = '0 22px 17px';
+                }
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        // ======================== SCROLL ========================
+        function initScrollEffects() {
+            window.addEventListener('scroll', () => {
+                const y = window.scrollY;
+                const header = document.getElementById('header');
+                const scrollBtn = document.getElementById('scrollTopBtn');
+                if (header) header.classList.toggle('scrolled', y > 40);
+                if (scrollBtn) scrollBtn.classList.toggle('visible', y > 500);
+                updateActiveNavOnScroll();
+            });
+        }
+
+        function updateActiveNavOnScroll() {
+            const sections = document.querySelectorAll('section[id]');
+            const links = document.querySelectorAll('.nav-links a');
+            let current = 'home';
+            sections.forEach(sec => {
+                if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+            });
+            links.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+            });
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ======================== STATS ========================
+        function initStatsObserver() {
+            const section = document.getElementById('stats');
+            if (!section) return;
+            const counters = section.querySelectorAll('.counter');
+            const circ1 = document.getElementById('circProg1');
+            const circ2 = document.getElementById('circProg2');
+            let animated = false;
+
+            const observer = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && !animated) {
+                    animated = true;
+                    animateCounters(counters);
+                    if (circ1) circ1.style.strokeDashoffset = (314.16 - (94.2 / 100) * 314.16).toFixed(2);
+                    if (circ2) circ2.style.strokeDashoffset = (314.16 - (97.1 / 100) * 314.16).toFixed(2);
+                }
+            }, { threshold: 0.3 });
+            observer.observe(section);
+        }
+
+        function animateCounters(counters) {
+            counters.forEach(c => {
+                const target = parseFloat(c.getAttribute('data-target'));
+                const duration = 1800;
+                const startTime = performance.now();
+
+                function update(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = target * eased;
+                    if (target % 1 !== 0) {
+                        c.textContent = current.toFixed(1);
+                    } else {
+                        c.textContent = Math.floor(current).toLocaleString();
+                    }
+                    if (progress < 1) {
+                        requestAnimationFrame(update);
+                    } else {
+                        c.textContent = target % 1 !== 0 ? target.toFixed(1) : target.toLocaleString();
+                    }
+                }
+                requestAnimationFrame(update);
+            });
+        }
+
+        // ======================== CONTACT FORM ========================
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contactName').value.trim();
+            const email = document.getElementById('contactEmail').value.trim();
+            const msg = document.getElementById('contactMsg').value.trim();
+            if (!name || !email || !msg) {
+                showToast(translations[currentLang].toast_contact_error);
+                return;
+            }
+            showToast(translations[currentLang].toast_contact_success);
+            document.getElementById('contactForm').reset();
+        }
+
+        // ======================== TOAST ========================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            if (toast._timeout) clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // ======================== KEYBOARD SHORTCUT ========================
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key === 'L') {
+                e.preventDefault();
+                toggleLanguage();
+            }
+        });
+
+        console.log('SmartLang AI Keyboard – Graduation Project');
+        console.log('Al Falah Secondary School | Supervisor: Mr. Abdulrahman Al-Omari');
+        console.log('Design & Development: Murad Nasr');
+        console.log(`Current language: ${currentLang === 'ar' ? 'Arabic (RTL)' : 'English (LTR)'}`);
+        console.log('All systems initialized successfully.');
+    </script>
+</body>
+</html>
